@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@discordjs/voice": "^0.19.1",
+    "better-sqlite3": "^12.5.0",
+    "canvafy": "^7.2.1",
+    "discord-logs": "^2.2.1",
+    "discord.js": "^14.25.1",
+    "ejs": "^3.1.10",
+    "express": "^4.22.1",
+    "express-session": "^1.19.0",
+    "fs": "^0.0.1-security",
+    "git": "^0.1.5",
+    "github": "^14.0.0",
+    "init": "^0.1.2",
+    "mongoose": "^9.0.1",
+    "nodemon": "^3.1.11",
+    "openai": "^6.29.0",
+    "path": "^0.12.7",
+    "quick.db": "^9.1.7",
+    "quickdb": "^1.0.5",
+    "sqlite3": "^5.1.7",
+    "tech-tip-cyber": "^1.2.8"
+  }
+}

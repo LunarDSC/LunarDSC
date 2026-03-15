@@ -1,0 +1,14 @@
+node_modules/
+config/bot.json
+database/
+.env
+*.log
+package-lock.json
+.vscode/
+.idea/
+dist/
+build/
+coverage/
+tmp/
+cache/
+dumps/
