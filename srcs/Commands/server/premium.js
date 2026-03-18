@@ -1,130 +1,78 @@
-const {
-  SlashCommandBuilder,
-  EmbedBuilder,
-  PermissionFlagsBits,
-} = require("discord.js");
-const { QuickDB } = require("quick.db");
-const config = require("../../../config/config.json");
-
-const db = new QuickDB();
+const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } = require("discord.js");
+const premiumSchema = require("../../../database/premiumSchema");
+const color = require("../../../config/config");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("premium")
-    .setDescription("Gestisce il sistema premium del server")
-    .setDMPermission(false)
-    .addSubcommand((sub) =>
-      sub.setName("status").setDescription("Mostra lo stato premium del server")
+    .setDescription("Gestione del sistema premium")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand(sub =>
+      sub.setName("check")
+        .setDescription("Controlla lo stato premium del server")
     )
-    .addSubcommand((sub) =>
-      sub
-        .setName("enable")
-        .setDescription("Abilita il premium su questo server")
+    .addSubcommand(sub =>
+      sub.setName("add")
+        .setDescription("Aggiunge premium a un server (Solo Developer)")
+        .addStringOption(opt => opt.setName("guild_id").setDescription("ID del server").setRequired(true))
+        .addIntegerOption(opt => opt.setName("days").setDescription("Giorni di premium").setRequired(true))
     )
-    .addSubcommand((sub) =>
-      sub
-        .setName("disable")
-        .setDescription("Disabilita il premium su questo server")
-    )
-    .addSubcommand((sub) =>
-      sub
-        .setName("info")
-        .setDescription("Informazioni su come acquistare il premium")
+    .addSubcommand(sub =>
+      sub.setName("remove")
+        .setDescription("Rimuove premium da un server (Solo Developer)")
+        .addStringOption(opt => opt.setName("guild_id").setDescription("ID del server").setRequired(true))
     ),
 
-  async execute(interaction) {
-    const { options, guild, member } = interaction;
-    const sub = options.getSubcommand();
+  async execute(interaction, client) {
+    const sub = interaction.options.getSubcommand();
+    const guildId = interaction.guildId;
 
-    if (!guild) {
-      return interaction.reply({
-        content: "Questo comando può essere usato solo in un server.",
-        ephemeral: true,
-      });
-    }
-
-    const key = `premium_guild_${guild.id}`;
-    const data = (await db.get(key)) || { active: false, since: null, by: null };
-
-    if (sub === "status") {
-      const embed = new EmbedBuilder()
-        .setTitle("⭐ | Stato Premium")
-        .setColor(data.active ? "Gold" : "Red")
-        .addFields(
-          { name: "Stato", value: data.active ? "✅ Attivo" : "⛔ Non attivo", inline: true },
-          {
-            name: "Attivato da",
-            value: data.by ? `<@${data.by}>` : "—",
-            inline: true,
-          },
-          {
-            name: "Dal",
-            value: data.since
-              ? `<t:${Math.floor(data.since / 1000)}:F>`
-              : "—",
-            inline: true,
-          }
-        )
-        .setFooter({ text: "Usa /premium info per acquistare." })
-        .setTimestamp();
-
-      return interaction.reply({ embeds: [embed], ephemeral: true });
-    }
-
-    if (sub === "enable" || sub === "disable") {
-      if (
-        !member.permissions.has(PermissionFlagsBits.Administrator) &&
-        member.id !== guild.ownerId
-      ) {
-        return interaction.reply({
-          content: "Solo gli amministratori possono gestire il premium.",
-          ephemeral: true,
-        });
-      }
-    }
-
-    if (sub === "enable") {
-      await db.set(key, {
-        active: true,
-        since: data.since || Date.now(),
-        by: data.by || member.id,
-      });
+    if (sub === "check") {
+      const data = await premiumSchema.findOne({ guildID: guildId });
+      const isPremium = data?.isPremium || false;
 
       const embed = new EmbedBuilder()
-        .setTitle("✅ | Premium abilitato")
-        .setDescription("Il premium è stato **abilitato** su questo server.")
-        .setColor("Gold")
+        .setTitle("💎 | Stato Premium")
+        .setColor(isPremium ? "Gold" : "Grey")
+        .setDescription(isPremium 
+          ? `Questo server è **Premium**!\nScadenza: ${data.premiumExpires ? `<t:${Math.floor(data.premiumExpires.getTime() / 1000)}:R>` : "Mai"}`
+          : "Questo server non ha un abbonamento Premium attivo.")
         .setTimestamp();
 
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+      return interaction.reply({ embeds: [embed] });
     }
 
-    if (sub === "disable") {
-      await db.set(key, { ...data, active: false });
-
-      const embed = new EmbedBuilder()
-        .setTitle("⛔ | Premium disabilitato")
-        .setDescription("Il premium è stato **disabilitato**.")
-        .setColor("Red")
-        .setTimestamp();
-
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+    // Simple developer check (hardcoded for now based on bot.json owner if possible, otherwise just Admin)
+    // In a real scenario, you'd check against an owner ID list in config
+    const ownerId = "1011034942471413770"; // ID from bot.json as reference
+    if (interaction.user.id !== ownerId) {
+      return interaction.reply({ content: "❌ Solo gli sviluppatori del bot possono usare questo comando.", flags: [MessageFlags.Ephemeral] });
     }
 
-    if (sub === "info") {
-      const embed = new EmbedBuilder()
-        .setTitle("💎 | Premium")
-        .setColor("Blurple")
-        .setDescription("Sblocca funzionalità extra supportando lo sviluppo del bot.")
-        .addFields({
-          name: "Come acquistare",
-          value: config.bot
-            ? `[Link shop](${config.bot})`
-            : "Link non configurato.",
-        })
-        .setTimestamp();
+    if (sub === "add") {
+      const targetId = interaction.options.getString("guild_id");
+      const days = interaction.options.getInteger("days");
+      const expires = new Date();
+      expires.setDate(expires.getDate() + days);
 
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+      await premiumSchema.findOneAndUpdate(
+        { guildID: targetId },
+        { 
+          isPremium: true, 
+          premiumSince: new Date(), 
+          premiumExpires: expires,
+          redeemedBy: interaction.user.id
+        },
+        { upsert: true, new: true }
+      );
+
+      return interaction.reply({ content: `✅ Premium aggiunto con successo al server \`${targetId}\` per ${days} giorni.` });
     }
-  },
+
+    if (sub === "remove") {
+      const targetId = interaction.options.getString("guild_id");
+      await premiumSchema.findOneAndDelete({ guildID: targetId });
+      return interaction.reply({ content: `✅ Premium rimosso dal server \`${targetId}\`.` });
+    }
+  }
 };

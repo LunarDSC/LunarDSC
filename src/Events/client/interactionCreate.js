@@ -1,4 +1,4 @@
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 
 module.exports = {
   name: "interactionCreate",
@@ -42,7 +42,7 @@ module.exports = {
 
         await interaction.editReply({
           content: `Nel procedimento del commando si è verificato un problema, riprova più tardi`,
-          ephemeral: true,
+          flags: [MessageFlags.Ephemeral],
         });
       }
     } 

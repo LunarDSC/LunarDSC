@@ -119,12 +119,15 @@ module.exports = {
     if (sub === "bot") {
       await interaction.deferReply({ fetchReply: true });
       const uptimeStart = new Date(Date.now() - client.uptime);
+      const config = require("../../../config/config.json");
+
       embed
         .setAuthor({
           name: client.user.tag,
           iconURL: client.user.displayAvatarURL({ dynamic: true }),
         })
         .setThumbnail(client.user.displayAvatarURL({ dynamic: true }) || null)
+        .setDescription(config.description || "Nessuna descrizione impostata.")
         .addFields(
           { name: "Ping", value: "/ping", inline: true },
           { name: "Uptime", value: time(uptimeStart, "R"), inline: true },

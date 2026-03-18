@@ -100,50 +100,6 @@ client.on(Events.InteractionCreate, async (interaction) =>{
 
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (interaction.isButton() && interaction.customId === "patreon") {
-    const embed = new EmbedBuilder()
-    .setTitle("🛒 | **__Shop__**")
-    .setColor(color.random)
-    .setThumbnail(image.buy)
-    .setDescription(
-        "Se trovate difficoltà come funziona basta aprire un ticket"
-      )
-    .setFields(
-      {
-        name: "Creazione server discord",
-        value: "- Creazione dei canali\n- Bot + Configurazione\n- Configurazione permessi canali e ruoli\n- Attivazione community + canale di verifica\n\n💵: __30__",
-        inline: true
-      },
-      {
-        name: "Modificazione server discord",
-        value: "- Permessi dei ruoli e canali\n- Bot presenti\n\n💵: __25__",
-        inline: true
-      },
-      {
-        name: "Manutenzione server discord",
-        value: "- Aggiornamento il server intero per la sicurezza\n\n💵: __120__",
-        inline: true
-      },
-      {
-        name: "Abbonamento",
-        value: "- Mensile\n\n💵: __9.99__"
-      },
-      {
-        name: "Maglietta/felpa",
-        value: "- Qualiasi taglia e colore (maglietta)\n💵: __16.88__\n\n- Qualsiasi taglia e colore (felpa)\n💵: __25.90__"
-      },
-      {
-        name: "WebSite",
-        value: `${image.bot}`
-      }
-    )
-    .setTimestamp()
-
-    await interaction.reply({ embeds: [embed]})
-  }
-})
-
-client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isModalSubmit()) return;
 
   if (interaction.customId === "cd") {

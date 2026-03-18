@@ -3,6 +3,7 @@ const {
   EmbedBuilder,
   ActionRowBuilder,
   StringSelectMenuBuilder,
+  MessageFlags,
 } = require("discord.js");
 
 module.exports = {
@@ -32,7 +33,7 @@ module.exports = {
       if (!command) {
         return interaction.reply({
           content: `❌ Comando \`${requestedCommand}\` non trovato.`,
-          ephemeral: true,
+          flags: [MessageFlags.Ephemeral],
         });
       }
 
@@ -46,14 +47,19 @@ module.exports = {
         )
         .setTimestamp();
 
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+      return interaction.reply({
+        embeds: [embed],
+        flags: [MessageFlags.Ephemeral],
+      });
     }
+
+    const config = require("../../../config/config.json");
 
     const overviewEmbed = new EmbedBuilder()
       .setTitle("📖 | Pannello Help")
       .setColor("Random")
       .setDescription(
-        "Seleziona una **categoria** dal menu per vedere i comandi.\n\nPuoi usare `/help command:<nome>` per i dettagli di un comando."
+        `${config.description || ""}\n\nSeleziona una **categoria** dal menu per vedere i comandi.\n\nPuoi usare \`/help command:<nome>\` per i dettagli di un comando.`
       )
       .setTimestamp();
 
@@ -73,7 +79,7 @@ module.exports = {
     await interaction.reply({
       embeds: [overviewEmbed],
       components: [menu],
-      ephemeral: true,
+      flags: [MessageFlags.Ephemeral],
     });
   },
 };

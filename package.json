@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@discordjs/voice": "^0.19.1",
+    "axios": "^1.13.6",
     "better-sqlite3": "^12.5.0",
     "canvafy": "^7.2.1",
     "discord-logs": "^2.2.1",

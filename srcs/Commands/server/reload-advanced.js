@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } = require("discord.js");
 const fs = require("fs");
 const path = require("path");
 
@@ -65,7 +65,7 @@ module.exports = {
     const name = interaction.options.getString("name");
     const register = interaction.options.getBoolean("register");
 
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
     const t0 = Date.now();
 
     if (mode === "events") {
