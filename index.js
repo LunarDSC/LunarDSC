@@ -1,3 +1,4 @@
+require("dotenv").config({ debug: true });
 const {
   Client,
   GatewayIntentBits,
@@ -18,9 +19,7 @@ const {
 
 
 const mongoose = require("mongoose");
-const mong = require('./config/bot')
 const info = require("./config/config.json");
-const { token} = require("./config/bot");
 const fs = require("fs");
 const { QuickDB } = require('quick.db')
 const db = new QuickDB()
@@ -60,7 +59,7 @@ log(client);
 client.HandlerCommand();
 client.HandlerEvent();
 
-mongoose.connect(mong.dev);
+mongoose.connect(process.env.MONGODB_URI);
 
 mongoose.connection.on("connected", () => {
   console.log("connesso al database");
@@ -82,7 +81,7 @@ client.on("messageDelete", function (message, channel) {
   });
 });
 
-client.login(token);
+client.login(process.env.DISCORD_TOKEN);
 
 
 client.on(Events.InteractionCreate, async (interaction) =>{

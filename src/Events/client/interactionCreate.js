@@ -45,6 +45,25 @@ module.exports = {
           flags: [MessageFlags.Ephemeral],
         });
       }
-    } 
+    }
+
+    // Giveaway system join button
+    if (interaction.isButton() && interaction.customId === "giveaway_join") {
+      const giveawaySchema = require("../../../database/giveawaySchema");
+      const giveaway = await giveawaySchema.findOne({ messageID: interaction.message.id });
+      
+      if (!giveaway || giveaway.ended) {
+        return interaction.reply({ content: "❌ Questo giveaway è terminato.", flags: [MessageFlags.Ephemeral] });
+      }
+
+      if (giveaway.participants.includes(interaction.user.id)) {
+        return interaction.reply({ content: "❌ Hai già partecipato a questo giveaway.", flags: [MessageFlags.Ephemeral] });
+      }
+
+      giveaway.participants.push(interaction.user.id);
+      await giveaway.save();
+
+      return interaction.reply({ content: "✅ Sei entrato nel giveaway!", flags: [MessageFlags.Ephemeral] });
+    }
   },
 };
