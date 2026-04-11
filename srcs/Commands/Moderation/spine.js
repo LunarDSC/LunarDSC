@@ -2,6 +2,7 @@ const {
   SlashCommandBuilder,
   EmbedBuilder,
   PermissionsBitField,
+  MessageFlags,
 } = require("discord.js");
 const color = require('../../../config/config')
 
@@ -18,22 +19,22 @@ module.exports = {
     )
       return await interaction.reply({
         content: "Non hai permesso di eseguire il commando",
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
 
     const msg = client.snipes.get(interaction.channel.id);
     if (!msg)
       return await interaction.reply({
         content: "Non ci sono messaggi cncellati",
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
 
     const ID = msg.author.id;
     const member = interaction.guild.members.cache.get(ID);
-    const URL = member.diplayAvatarURL();
+    const URL = member.displayAvatarURL();
 
     const embed = new EmbedBuilder()
-      .setColor(color.a)
+      .setColor(color.a || "Blue")
       .setTitle(`Messagi di: ${member.user.tag}`)
       .setDescription(`${msg.content}`)
       .setTimestamp()

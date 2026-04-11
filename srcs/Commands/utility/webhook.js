@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, WebhookClient, ChannelType } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, WebhookClient, ChannelType, MessageFlags } = require("discord.js");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -56,10 +56,10 @@ module.exports = {
           .setColor("Green")
           .setTimestamp();
 
-        return interaction.reply({ embeds: [embed], ephemeral: true });
+        return interaction.reply({ embeds: [embed], flags: [MessageFlags.Ephemeral] });
       } catch (error) {
         console.error(error);
-        return interaction.reply({ content: `❌ Errore durante la creazione del webhook: \`${error.message}\``, ephemeral: true });
+        return interaction.reply({ content: `❌ Errore durante la creazione del webhook: \`${error.message}\``, flags: [MessageFlags.Ephemeral] });
       }
     }
 
@@ -78,9 +78,9 @@ module.exports = {
           avatarURL: avatarURL || undefined,
         });
 
-        return interaction.reply({ content: "✅ Messaggio inviato correttamente tramite il webhook!", ephemeral: true });
+        return interaction.reply({ content: "✅ Messaggio inviato correttamente tramite il webhook!", flags: [MessageFlags.Ephemeral] });
       } catch (error) {
-        return interaction.reply({ content: `❌ Impossibile inviare il messaggio. Verifica che l'URL sia corretto.\nErrore: \`${error.message}\``, ephemeral: true });
+        return interaction.reply({ content: `❌ Impossibile inviare il messaggio. Verifica che l'URL sia corretto.\nErrore: \`${error.message}\``, flags: [MessageFlags.Ephemeral] });
       }
     }
 
@@ -91,9 +91,9 @@ module.exports = {
         const webhookClient = new WebhookClient({ url: url });
         await webhookClient.delete(`Eliminato da ${interaction.user.tag} tramite comando /webhook`);
 
-        return interaction.reply({ content: "✅ Webhook eliminato con successo!", ephemeral: true });
+        return interaction.reply({ content: "✅ Webhook eliminato con successo!", flags: [MessageFlags.Ephemeral] });
       } catch (error) {
-        return interaction.reply({ content: `❌ Impossibile eliminare il webhook. Verifica che l'URL sia corretto o che il webhook esista ancora.\nErrore: \`${error.message}\``, ephemeral: true });
+        return interaction.reply({ content: `❌ Impossibile eliminare il webhook. Verifica che l'URL sia corretto o che il webhook esista ancora.\nErrore: \`${error.message}\``, flags: [MessageFlags.Ephemeral] });
       }
     }
   },

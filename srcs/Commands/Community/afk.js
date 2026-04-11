@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require("discord.js");
 const afkschema = require("../../../database/afk");
 
 module.exports = {
@@ -27,7 +27,7 @@ module.exports = {
         if (Data)
           return await interaction.reply({
             content: "Sei già AFK su questo server.",
-            ephemeral: true,
+            flags: [MessageFlags.Ephemeral],
           });
         else {
           const message = options.getString("motivo") || "Sono in afk";

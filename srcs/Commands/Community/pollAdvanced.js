@@ -55,21 +55,23 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    const title = interaction.options.getString("title");
-    const description = interaction.options.getString("description");
-    const duration = interaction.options.getInteger("duration");
-    const options = [];
+    const { options: interactionOptions } = interaction;
+
+    const title = interactionOptions.getString("title");
+    const description = interactionOptions.getString("description");
+    const duration = interactionOptions.getInteger("duration");
+    const pollOptions = [];
     
     const emojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
     
     // Collect all provided options
     for (let i = 1; i <= 5; i++) {
-      const option = interaction.options.getString(`option${i}`);
-      if (option) options.push(option);
+      const option = interactionOptions.getString(`option${i}`);
+      if (option) pollOptions.push(option);
     }
 
     // Create options string with emojis
-    const optionsText = options
+    const optionsText = pollOptions
       .map((opt, index) => `${emojis[index]}: ${opt}`)
       .join("\n");
 
@@ -82,41 +84,47 @@ module.exports = {
       .setDescription(`${description}\n\n${optionsText}\n\n⏰ Poll ends: <t:${Math.floor(endTime.getTime() / 1000)}:R>`)
       .setFooter({ text: "React with the corresponding emoji to vote!" });
 
-    const pollMessage = await interaction.reply({ 
+    const response = await interaction.reply({ 
       embeds: [pollEmbed],
-      fetchReply: true 
+      withResponse: true 
     });
+    const pollMessage = response.resource;
 
     // Add reactions
-    for (let i = 0; i < options.length; i++) {
+    for (let i = 0; i < pollOptions.length; i++) {
       await pollMessage.react(emojis[i]);
     }
 
     // Set timeout to end the poll
     setTimeout(async () => {
-      const message = await interaction.channel.messages.fetch(pollMessage.id);
-      const reactions = message.reactions.cache;
-      
-      let results = [];
-      for (let i = 0; i < options.length; i++) {
-        const count = reactions.get(emojis[i]).count - 1; // Subtract 1 to exclude bot's reaction
-        results.push({ option: options[i], votes: count, emoji: emojis[i] });
+      try {
+        const message = await interaction.channel.messages.fetch(pollMessage.id);
+        const reactions = message.reactions.cache;
+        
+        let results = [];
+        for (let i = 0; i < pollOptions.length; i++) {
+          const reaction = reactions.get(emojis[i]);
+          const count = reaction ? reaction.count - 1 : 0; // Subtract 1 to exclude bot's reaction
+          results.push({ option: pollOptions[i], votes: count, emoji: emojis[i] });
+        }
+
+        // Sort results by votes
+        results.sort((a, b) => b.votes - a.votes);
+
+        const resultsText = results
+          .map((result) => `${result.emoji} ${result.option}: ${result.votes} votes`)
+          .join("\n");
+
+        const resultsEmbed = new EmbedBuilder()
+          .setColor(color.red)
+          .setTitle(`📊 Poll Results: ${title}`)
+          .setDescription(`${description}\n\n${resultsText}\n\n🏆 Winner: ${results[0].option} con ${results[0].votes} voti!`)
+          .setFooter({ text: "Il sondaggio è terminato" });
+
+        await interaction.followUp({ embeds: [resultsEmbed] });
+      } catch (error) {
+        console.error("Errore durante la chiusura del sondaggio:", error);
       }
-
-      // Sort results by votes
-      results.sort((a, b) => b.votes - a.votes);
-
-      const resultsText = results
-        .map((result, index) => `${result.emoji} ${result.option}: ${result.votes} votes`)
-        .join("\n");
-
-      const resultsEmbed = new EmbedBuilder()
-        .setColor(color.red)
-        .setTitle(`📊 Poll Results: ${title}`)
-        .setDescription(`${description}\n\n${resultsText}\n\n🏆 Winner: ${results[0].option} with ${results[0].votes} votes!`)
-        .setFooter({ text: "Poll has ended" });
-
-      await interaction.followUp({ embeds: [resultsEmbed] });
     }, duration * 60000);
   },
 };

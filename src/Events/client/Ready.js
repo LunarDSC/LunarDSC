@@ -18,7 +18,7 @@ module.exports = {
 
     // Inizia il controllo dei giveaway
     if (client.checkGiveaways) {
-      setInterval(client.checkGiveaways, 30000);
+      setInterval(client.checkGiveaways, 3000);
       console.log("[SYSTEM] Giveaway system caricato.");
     }
 

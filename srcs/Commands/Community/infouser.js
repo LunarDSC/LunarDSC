@@ -32,7 +32,7 @@ module.exports = {
     const embed = new EmbedBuilder().setColor(color.white);
 
     if (sub === "user") {
-      await interaction.deferReply({ fetchReply: true });
+      await interaction.deferReply();
       const user =
         interaction.options.getUser("membro", false) || interaction.user;
 
@@ -93,7 +93,7 @@ module.exports = {
     }
 
     if (sub === "server") {
-      await interaction.deferReply({ fetchReply: true });
+      await interaction.deferReply();
       embed
         .setAuthor({
           name: guild.name,
@@ -117,7 +117,7 @@ module.exports = {
     }
 
     if (sub === "bot") {
-      await interaction.deferReply({ fetchReply: true });
+      await interaction.deferReply();
       const uptimeStart = new Date(Date.now() - client.uptime);
       const config = require("../../../config/config.json");
 

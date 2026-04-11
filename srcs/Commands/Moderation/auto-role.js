@@ -2,6 +2,7 @@ const {
   SlashCommandBuilder,
   EmbedBuilder,
   PermissionFlagsBits,
+  MessageFlags,
 } = require("discord.js");
 const { QuickDB } = require("quick.db");
 
@@ -82,7 +83,7 @@ module.exports = {
     if (!guild) {
       return interaction.reply({
         content: "Questo comando può essere usato solo in un server.",
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
     }
 

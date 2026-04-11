@@ -1,78 +1,43 @@
-const {
-  SlashCommandBuilder,
-  PermissionFlagsBits,
-  EmbedBuilder,
-  Client,
-  ChatInputCommandInteraction,
-} = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const color = require("../../../config/config");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("ping")
-    .setDescription("Ping del bot")
-    .setDefaultMemberPermissions(
-      PermissionFlagsBits.UseApplicationCommands |
-        PermissionFlagsBits.ReadMessageHistory
-    ),
-  /**
-   *
-   * @param {Client} client
-   * @param {ChatInputCommandInteraction} interaction
-   */
-  async execute(interaction, client) {
-    try {
-      let days = Math.floor(client.uptime / 86400000);
-      let hours = Math.floor(client.uptime / 3600000) % 24;
-      let minutes = Math.floor(client.uptime / 60000) % 60;
-      let seconds = Math.floor(client.uptime / 1000) % 60;
+    .setDescription("Mostra la latenza attuale e l'uptime del bot"),
+  async execute(interaction) {
+    const response = await interaction.deferReply({ withResponse: true });
+    const sent = response.resource;
+    
+    const apiPing = interaction.client.ws.ping;
+    const botPing = sent.createdTimestamp - interaction.createdTimestamp;
+    
+    // Calcolo dell'uptime in formato leggibile (1d 1h 1m 1s)
+    let totalSeconds = (interaction.client.uptime / 1000);
+    let days = Math.floor(totalSeconds / 86400);
+    totalSeconds %= 86400;
+    let hours = Math.floor(totalSeconds / 3600);
+    totalSeconds %= 3600;
+    let minutes = Math.floor(totalSeconds / 60);
+    let seconds = Math.floor(totalSeconds % 60);
 
-      let webLatency = new Date() - interaction.createdAt;
-      let apiLatency = client.ws.ping;
-      let totalLatency = webLatency + apiLatency;
+    let uptime = "";
+    if (days > 0) uptime += `${days}d `;
+    if (hours > 0) uptime += `${hours}h `;
+    if (minutes > 0) uptime += `${minutes}m `;
+    if (seconds > 0 || uptime === "") uptime += `${seconds}s`;
 
-      let emLatency = {
-        Green: "✔",
-        Yellow: "⚠︎",
-        Red: "✘",
-      };
+    const embed = new EmbedBuilder()
+      .setTitle("🏓 Pong!")
+      .setColor(color.blue || "Blue")
+      .addFields(
+        { name: "📡 API Latency", value: `\`${apiPing}ms\``, inline: true },
+        { name: "🤖 Bot Latency", value: `\`${botPing}ms\``, inline: true },
+        { name: "⏱️ Uptime", value: `\`${uptime.trim()}\``, inline: true }
+      )
+      .setTimestamp()
+      .setFooter({ text: `Richiesto da ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() });
 
-      const embed = new EmbedBuilder()
-        .setColor(
-          totalLatency < 200 ? "Green" : totalLatency < 500 ? "Yellow" : "Red"
-        )
-        .addFields(
-          {
-            name: "`📶` ┃ Latenza del bot",
-            value: `\`${
-              webLatency <= 200
-                ? emLatency.Green
-                : webLatency <= 400
-                ? emLatency.Yellow
-                : emLatency.Red
-            }\` \`${webLatency}\`ms`,
-          },
-          {
-            name: "`📈` ┃ API Latenza",
-            value: `\`${
-              apiLatency <= 200
-                ? emLatency.Green
-                : apiLatency <= 400
-                ? emLatency.Yellow
-                : emLatency.Red
-            }\` \`${apiLatency}\`ms`,
-          },
-          {
-            name: "`⌛️` ┃ tempo di attività",
-            value: `\`${days}/Days\` - \`${hours}/Hours\` - \`${minutes}/Minutes\` - \`${seconds}/Seconds\``,
-          }
-        );
-
-      interaction.reply({
-        ephemeral: true,
-        embeds: [embed],
-      });
-    } catch (error) {
-      console.log(error);
-    }
+    await interaction.editReply({ embeds: [embed] });
   },
 };

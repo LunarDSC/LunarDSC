@@ -71,7 +71,8 @@ module.exports = {
           .setStyle(ButtonStyle.Primary)
       );
 
-      const message = await interaction.reply({ embeds: [embed], components: [row], fetchReply: true });
+      const response = await interaction.reply({ embeds: [embed], components: [row], withResponse: true });
+      const message = response.resource;
 
       await giveawaySchema.create({
         guildID: interaction.guild.id,

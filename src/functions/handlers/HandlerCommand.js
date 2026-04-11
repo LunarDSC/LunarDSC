@@ -46,7 +46,9 @@ module.exports = (client) => {
           if (seenNames.has(name)) continue;
 
           seenNames.add(name);
-          const properties = { folder, ...commandFile };
+          // Normalizziamo il nome della cartella per evitare problemi di case-sensitivity
+          const folderName = folder.toLowerCase();
+          const properties = { folder: folderName, ...commandFile };
           client.commands.set(name, properties);
           client.commandArry.push(commandFile.data.toJSON ? commandFile.data.toJSON() : commandFile.data);
         } catch (error) {

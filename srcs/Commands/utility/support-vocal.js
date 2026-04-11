@@ -3,6 +3,7 @@ const {
   EmbedBuilder,
   PermissionFlagsBits,
   ChannelType,
+  MessageFlags,
 } = require("discord.js");
 const { QuickDB } = require("quick.db");
 
@@ -59,7 +60,7 @@ module.exports = {
     if (!guild) {
       return interaction.reply({
         content: "Questo comando può essere usato solo in un server.",
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
     }
 
@@ -88,7 +89,7 @@ module.exports = {
         .setColor("Green")
         .setTimestamp();
 
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+      return interaction.reply({ embeds: [embed], flags: [MessageFlags.Ephemeral] });
     }
 
     if (sub === "disable") {

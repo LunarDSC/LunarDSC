@@ -2,6 +2,7 @@ const {
   SlashCommandBuilder,
   EmbedBuilder,
   PermissionsBitField,
+  MessageFlags,
 } = require("discord.js");
 const reaction = require("../../../database/react");
 const color = require("../../../config/config");
@@ -72,7 +73,7 @@ module.exports = {
     if (e)
       return await interaction.reply({
         content: `Be sure to a get a message from ${channel}!`,
-        ephemeral: true,
+        flags: [MessageFlags.Ephemeral],
       });
 
     const data = await reaction.findOne({
@@ -97,7 +98,7 @@ module.exports = {
           });
 
           const embed = new EmbedBuilder()
-            .setColor(color.acq)
+            .setColor(color.acq || "Aqua")
             .setDescription(
               `I have added reaction role to ${message.url} with ${emoji} and the role ${role}`
             );
